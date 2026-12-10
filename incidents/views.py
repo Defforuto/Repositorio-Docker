@@ -23,7 +23,7 @@ class IncidentViewSet(
         return queryset
 
     def get_serializer_class(self):
-        if self.accion == "create":
+        if self.action == "create":
             return IncidentCreateSerializer
         if self.action == "partial_update":
             return IncidentUpdateSerializer
