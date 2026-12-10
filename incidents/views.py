@@ -14,6 +14,7 @@ class IncidentViewSet(
     viewsets.GenericViewSet,
 ):
     http_method_names = ["get", "post", "patch", "head", "options"]
+    permission_classes = [IsAuthenticated, IsAnalystOrAdminForUpdate]
 
     def get_queryset(self):
         queryset = Incident.objects.select_related("reporter").order_by("id")
