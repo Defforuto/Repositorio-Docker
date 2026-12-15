@@ -2,13 +2,19 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY"
-)
+# API8: la clave secreta nunca se escribe en el código; se lee del entorno (.env).
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        "Defina DJANGO_SECRET_KEY en el archivo .env (ver .env.example)."
+    )
 
-DEBUG = os.environ.get("DEBUG")
+# API8: DEBUG desactivado por defecto. os.environ devuelve texto, por eso se compara.
+DEBUG = os.environ.get("DEBUG", "False").strip().lower() in ("1", "true", "yes")
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 

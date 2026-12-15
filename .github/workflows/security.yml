@@ -1,0 +1,37 @@
+name: NovaShield API - seguridad
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  seguridad:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: clave-solo-para-ci-no-usar-en-produccion
+      DEBUG: "False"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Instalar dependencias
+        run: |
+          pip install -r requirements.txt
+          pip install bandit pip-audit
+
+      - name: Pruebas automatizadas (incluye pruebas de seguridad por rol)
+        run: |
+          mkdir -p data
+          python manage.py test
+
+      - name: Análisis estático de código (Bandit)
+        run: bandit -r accounts audit config incidents -x "*/tests.py,*/test_*.py" -ll
+
+      - name: Análisis de dependencias (pip-audit)
+        run: pip-audit -r requirements.txt
